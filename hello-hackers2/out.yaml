@@ -1,0 +1,57 @@
+---
+# Source: hello-hackers2/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-hackers2
+  labels:
+    app: hello-hackers2
+spec:
+  type: ClusterIP
+  ports:
+    - name: http-metrics
+      port: 80
+      targetPort: 80
+  selector:
+    app: hello-hackers2
+---
+# Source: hello-hackers2/templates/servicemonitor.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: hello-hackers2-servicemonitor
+  labels:
+    release: kube-prometheus-stack
+spec:
+  endpoints:
+  - interval: 30s
+    path: /metrics
+    port: http-metrics
+    scrapeTimeout: 10s
+  namespaceSelector:
+    matchNames:
+    - default
+  selector:
+    matchLabels:
+      app: hello-hackers2
+---
+# Source: hello-hackers2/templates/tests/test-connection.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "release-name-hello-hackers2-test-connection"
+  labels:
+    helm.sh/chart: hello-hackers2-0.1.0
+    app.kubernetes.io/name: hello-hackers2
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/version: "1.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    "helm.sh/hook": test
+spec:
+  containers:
+    - name: wget
+      image: busybox
+      command: ['wget']
+      args: ['release-name-hello-hackers2:']
+  restartPolicy: Never

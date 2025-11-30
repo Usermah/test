@@ -1,0 +1,6 @@
+apiVersion: v2
+name: hello-hackers2
+description: A Helm chart for hello-hackers2 app
+type: application
+version: 0.1.0
+appVersion: "1.0"

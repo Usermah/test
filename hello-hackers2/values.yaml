@@ -1,0 +1,35 @@
+# Service definition
+service:
+  enabled: true
+  metadata:
+    name: hello-hackers2
+    labels:
+      app: hello-hackers2
+  spec:
+    type: ClusterIP
+    ports:
+      - name: http-metrics
+        port: 80           # Service port (maps to containerPort)
+        targetPort: 80     # matches containerPort: 80 in your Deployment
+    selector:
+      app: hello-hackers2
+
+# ServiceMonitor definition
+serviceMonitors:
+  - enabled: true
+    metadata:
+      name: hello-hackers2-servicemonitor
+      labels:
+        release:  kube-prometheus   # must match Prometheus Operator selector
+    spec:
+      selector:
+        matchLabels:
+          app: hello-hackers2
+      namespaceSelector:
+        matchNames:
+          - default
+      endpoints:
+        - port: http-metrics
+          path:  /actuator/prometheus
+          interval: 30s
+          scrapeTimeout: 10s
